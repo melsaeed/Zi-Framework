@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS zi_media (
+    id CHAR(32) CHARACTER SET ascii PRIMARY KEY,
+    label VARCHAR(190) NOT NULL,
+    mime VARCHAR(80) NOT NULL,
+    payload MEDIUMBLOB NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX media_recent (created_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

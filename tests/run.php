@@ -1,0 +1,63 @@
+<?php
+declare(strict_types=1);
+
+use Zi\{App, Cache, Config, Response, Router, View};
+
+require dirname(__DIR__) . '/bootstrap.php';
+
+function check(bool $ok, string $label): void
+{
+    if (!$ok) {
+        throw new RuntimeException($label);
+    }
+    echo "PASS $label\n";
+}
+
+$config = new Config(['APP_URL' => 'https://zi.example', 'APP_THEME' => 'midnight', 'MEDIA_ADMIN_HASH' => '']);
+$app = new App($config);
+$get = fn(string $path) => $app->router->dispatch('GET', $path);
+check($get('/')->headers['Location'] === '/en/', 'default locale redirect');
+$ar = $get('/ar/');
+check($ar->status === 200 && str_contains($ar->body, 'dir="rtl"'), 'Arabic RTL rendering');
+check(str_contains($ar->body, 'midnight.css') && str_contains($ar->body, 'https://zi.example/ar/'), 'active theme and canonical URL');
+check(str_contains($get('/en/')->body, 'dir="ltr"'), 'English rendered independently');
+check(str_contains($get('/sitemap.xml')->body, 'https://zi.example/ar/'), 'localized sitemap');
+check($get('/missing')->status === 404, 'unknown route');
+check($app->router->dispatch('POST', '/en/')->status === 405, 'method rejection');
+check($app->router->dispatch('HEAD', '/en/')->status === 200, 'HEAD routing');
+check($get('/admin/media')->status === 404, 'disabled media library');
+try {
+    (new View($config))->render('Home', '../bootstrap', 'en');
+    throw new RuntimeException('Unexpected template resolution');
+} catch (InvalidArgumentException) {
+    check(true, 'view path validation');
+}
+$directory = sys_get_temp_dir() . '/zi-test-' . bin2hex(random_bytes(8));
+$cache = new Cache($directory);
+try {
+    check($cache->remember('key', 30, fn() => 'first') === 'first', 'cache fill');
+    check($cache->remember('key', 30, fn() => 'second') === 'first', 'cache hit');
+    $cache->clear();
+    check($cache->remember('key', 30, fn() => 'second') === 'second', 'cache invalidation');
+} finally {
+    $cache->clear();
+    rmdir($directory);
+}
+$router = new Router();
+$router->add('GET', '/articles/{slug}', fn(string $slug) => new Response($slug));
+$router->add('GET', '/articles/new', fn() => new Response('form'));
+check($router->dispatch('GET', '/articles/first-post')->body === 'first-post', 'slug routing');
+check($router->dispatch('GET', '/articles/new')->body === 'form', 'exact route precedence');
+check($router->dispatch('GET', '/articles/a%2Fb')->status === 404, 'encoded separator rejection');
+$source = tempnam(sys_get_temp_dir(), 'zi-image');
+try {
+    imagepng(imagecreatetruecolor(80, 40), $source);
+    foreach (['fit' => [20, 10], 'crop' => [20, 20]] as $mode => $expected) {
+        $processor = new \Modules\Media\ImageProcessor(new Config(['MEDIA_IMAGE_MODE' => $mode,
+            'MEDIA_IMAGE_WIDTH' => '20', 'MEDIA_IMAGE_HEIGHT' => '20']));
+        $size = getimagesizefromstring($processor->render($source));
+        check([$size[0], $size[1]] === $expected && $size['mime'] === 'image/webp', "WebP $mode");
+    }
+} finally {
+    unlink($source);
+}

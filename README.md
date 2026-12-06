@@ -1,0 +1,32 @@
+# Zi Framework
+
+Zi is Brightery’s modular PHP/MySQL framework. It follows Thonem’s convention of keeping routes, controllers, models, templates and migrations together by feature. The starter contains a localized public site and a private media library.
+
+## Start a project
+
+Use PHP 8.5 CLI and FPM, MySQL 8, PDO MySQL, Fileinfo and GD with WebP support. Composer is optional. The framework and starter modules ship in this repository.
+
+1. Clone the repository and copy `.env.example` to `.env`.
+2. Set `APP_URL` to the site's public origin. Create a MySQL database and set its credentials in `.env`. Use an account scoped to that database.
+3. Make `storage/` writable by the deploy and web users. Point the web document root at `public/`.
+4. Run `php brightery update` from the project root. Use the same command after each code deployment.
+5. For local browsing, set `APP_URL=http://localhost:8000` and run `php -S localhost:8000 -t public dev-router.php`. Open `/en/` or `/ar/`.
+
+Apache rewrite rules ship in `public/.htaccess`. For Nginx, adapt [the location configuration](config/nginx-location.conf) to your server and FPM socket. Terminate HTTPS before enabling the media administration area.
+
+## What the deploy command does
+
+`php brightery update` acquires a MySQL advisory lock, applies pending module migrations in manifest and filename order, verifies the checksums of applied scripts present in the release, and clears the application file cache. It exits nonzero on failure. MySQL DDL can commit immediately, so each migration must be individually safe to repeat. Keep applied files in the repository. Deliver the release files through your usual deployment process before running the command. The command does not download code.
+
+## Customize the starter
+
+| Feature | Entry point |
+| --- | --- |
+| Modules and routes | Register a module in `config/modules.php`; its `routes.php` binds HTTP methods and paths to handlers. |
+| Languages | Register the locale and direction in `App::LOCALES`. Add a dictionary under the module's `lang/` directory. English provides fallback strings. |
+| Themes | Set `APP_THEME=paper` or `midnight`. Register additional themes in `config/themes.php`, provide their CSS and optionally override module templates in `themes/{theme}/{module}/{template}.php`. |
+| SEO | Home includes per-language canonical URLs, alternate languages, a sitemap and a robots endpoint. Set the public origin explicitly. Extend the sitemap when adding indexable pages. |
+| Media | The private library uploads on file selection, lists saved files and serves authenticated downloads. Settings control accepted types, size, image dimensions and center crop or proportional resize. See [media setup](docs/media.md). |
+| Cache | `Cache::remember` stores JSON-compatible values with an expiry. Public HTML cache keys include locale, theme and origin. Clear manually with `php brightery cache:clear`. |
+
+Read [the contributor and AI guide](AGENTS.md) for a module walkthrough, project conventions and local verification. PHP 8.6 is a compatibility target. Run the suite and MySQL integration checks on each target runtime before declaring support.

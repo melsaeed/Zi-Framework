@@ -1,0 +1,14 @@
+{
+  "name": "brightery/zi-framework",
+  "description": "Modular PHP MVC framework powered by Brightery",
+  "type": "project",
+  "require": {
+    "php": ">=8.5 <9",
+    "ext-pdo_mysql": "*",
+    "ext-fileinfo": "*",
+    "ext-gd": "*"
+  },
+  "scripts": {
+    "test": "php tests/run.php"
+  }
+}

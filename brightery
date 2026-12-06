@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+
+use Zi\{App, Config, Migrator};
+
+require __DIR__ . '/bootstrap.php';
+try {
+    $app = new App(Config::load());
+    switch ($argv[1] ?? 'help') {
+        case 'update':
+            if (PHP_VERSION_ID < 80500) {
+                throw new RuntimeException('Deploy with PHP 8.5 or later.');
+            }
+            (new Migrator($app->db->connect()))->update($app->cache->clear(...));
+            echo "Database current. Application cache cleared.\n";
+            break;
+        case 'cache:clear':
+            $app->cache->clear();
+            echo "Cache cleared.\n";
+            break;
+        case 'help':
+            echo "php brightery update       Apply migrations and clear application cache\n";
+            echo "php brightery cache:clear  Clear application cache\n";
+            break;
+        default:
+            throw new InvalidArgumentException('Unknown command. Run php brightery help.');
+    }
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
+}
