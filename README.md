@@ -1,6 +1,6 @@
 # Zi Framework
 
-Zi is Brightery’s modular PHP/MySQL framework. It follows Thonem’s convention of keeping routes, controllers, models, templates and migrations together by feature. The starter contains a localized public site and a private media library.
+Zi is Brightery’s modular PHP/MySQL framework. It follows Thonem’s convention of keeping routes, controllers, models, templates and migrations together by feature. The starter includes a localized public site, System settings, Blog publishing and a private media library.
 
 ## Start a project
 
@@ -36,3 +36,17 @@ Run `php brightery make:module ProductCatalog` in your development checkout. Ope
 Read [the contributor and AI guide](AGENTS.md) for a module walkthrough, project conventions and local verification. PHP 8.6 is a compatibility target. Run the suite and MySQL integration checks on each target runtime before declaring support.
 
 See the [UI component guide](docs/ui.md) for frontend and admin themes, international phone entry and reusable form controls.
+
+## System and Blog
+
+Deploy the files and run `php brightery update` to install both modules. Set `ADMIN_PASSWORD_HASH` in the private environment to a PHP password hash for the administrator. Use the [local hash-generation example](docs/media.md) and put the hash in the admin setting. Log in over HTTPS with username `admin`. Existing media-only credentials stay scoped to Media.
+
+| Page | Use |
+| --- | --- |
+| `/admin/system` | Set the homepage title and description separately for English and Arabic. Empty values restore the localized defaults. Saving clears cached pages. |
+| `/admin/blog` | Filter by status or title, create posts and edit existing posts. A revision check prevents a stale form from overwriting a newer save. |
+| `/en/blog` and `/ar/blog` | Browse published posts in that language, newest publication first. Each article has a canonical URL and an optional search description from its summary. |
+
+Each post has a language, a lowercase ASCII URL slug, title, summary and plain-text body. Blank lines separate paragraphs. Save as **draft** for private editing or **published** to make it public. Choose **trash** to withdraw it. Filter the admin list by Trash to restore it. Each language can reuse the same slug. Changing a published slug changes its URL.
+
+Run `php tests/publishing.php` in a disposable checkout for the SQLite-backed request tests. Run `php tests/mysql.php` against the dedicated empty MySQL test database for the production schema and migration replay.

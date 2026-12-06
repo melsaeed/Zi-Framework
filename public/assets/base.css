@@ -38,3 +38,8 @@ button:disabled { opacity:.6; cursor:wait }
 progress { accent-color:var(--accent); max-width:100% }
 [hidden] { display:none!important }
 @media(max-width:45rem) { .workspace { display:block }.workspace aside { border-inline-end:0; border-block-end:1px solid var(--line); padding:.75rem 1.25rem }.workspace aside a { display:inline-block }.workspace main { margin-block:1.5rem } }
+
+.workspace aside nav { display:grid; gap:.3rem }
+.workspace aside a:not([aria-current]) { background:transparent }
+.panel > .field + .field { margin-block-start:1rem }
+@media(max-width:45rem) { .workspace aside nav { display:flex; flex-wrap:wrap } }

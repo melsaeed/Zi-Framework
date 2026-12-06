@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS zi_site_settings (
+    locale VARCHAR(12) PRIMARY KEY,
+    title VARCHAR(160) NOT NULL,
+    description VARCHAR(500) NOT NULL,
+    revision INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

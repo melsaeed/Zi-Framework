@@ -1,11 +1,8 @@
-<?php use Zi\Field; ?>
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Media library · Zi</title><link rel="stylesheet" href="/assets/<?= $escape($theme) ?>.css">
-<script src="/assets/media.js" defer></script></head><body class="admin">
-<header class="bar"><strong>Zi <span>Administration</span></strong><a href="/en/">View site ↗</a></header>
-<div class="workspace"><aside><nav aria-label="Administration"><a aria-current="page" href="/admin/media">Media library</a></nav></aside>
-<main><h1>Media library</h1>
+<?php
+use Zi\Field;
+$heading = 'Media library';
+require ZI_ROOT . '/resources/views/admin-start.php';
+?>
 <section class="panel"><h2>Upload</h2>
 <form method="post" enctype="multipart/form-data" action="/admin/media" data-upload>
 <input type="hidden" name="csrf" value="<?= $escape($token) ?>">
