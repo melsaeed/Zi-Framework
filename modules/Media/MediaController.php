@@ -27,14 +27,15 @@ final readonly class MediaController
     {
         $page = max(1, min(1000000, (int) ($_GET['page'] ?? 1)));
         $items = $this->media->page($page);
-        $types = (new Upload($this->app->config))->enabledTypes();
-        return new Response($this->app->view->render('Media', 'library', 'en', compact('page', 'items', 'token', 'types'), admin: true));
+        $input = require __DIR__ . '/fields/file.php';
+        return new Response($this->app->view->render('Media', 'library', 'en', compact('page', 'items', 'token', 'input'), admin: true));
     }
 
     private function upload(): Response
     {
         try {
-            $values = (new Upload($this->app->config))->decode($_FILES['file'] ?? []);
+            $input = require __DIR__ . '/fields/file.php';
+            $values = (new Upload($this->app->config))->decode($input, $_FILES);
             $this->media->save(...$values);
         } catch (\DomainException $error) {
             return new Response($error->getMessage(), 422);

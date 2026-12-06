@@ -4,11 +4,12 @@ The library uses HTTPS Basic authentication with username `admin`. Generate a pa
 
 Open `/admin/media` over HTTPS. Selecting a file starts its upload. The Upload button also works with JavaScript disabled. Files appear newest first. Each download requires the same credentials. The starter stores metadata and content together in MySQL. Database backups therefore include uploaded files.
 
+Set accepted formats on the library input in `modules/Media/fields/file.php`. The same input renders the picker and checks uploaded content with Fileinfo. When upgrading a site with a customized `MEDIA_TYPES` value, copy its intended formats into that input before deployment. The shipped library input accepts JPEG, PNG, WebP, PDF and plain text. Existing stored files remain available.
+
 | Setting | Meaning |
 | --- | --- |
-| MEDIA_TYPES | Comma-separated subset of jpg,png,webp,pdf,txt. Types are checked with Fileinfo. |
 | MEDIA_MAX_BYTES | Input and output byte limit, capped at 10 MB. Align PHP upload_max_filesize, post_max_size, Nginx client_max_body_size and MySQL max_allowed_packet with this value and allow room for request overhead. |
 | MEDIA_IMAGE_MODE | fit preserves the aspect ratio without enlarging. crop fills the target dimensions with a center crop. |
 | MEDIA_IMAGE_WIDTH and MEDIA_IMAGE_HEIGHT | Output bounds for fit or exact dimensions for crop. Each dimension is capped at 2400 pixels. |
 
-Accepted raster images are decoded with GD and saved as WebP. Source images are limited to eight megapixels. PDF and plain text remain private downloads. Extend the type handler and tests before enabling another format. Use server-side rate limiting at the authentication endpoint for an internet-facing deployment.
+Accepted JPEG, PNG and WebP images are decoded with GD and saved as WebP. Source images are limited to eight megapixels. PDF and plain text remain private downloads. Other explicitly allowed MIME types are stored as private downloads with the extension declared on the input. Use server-side rate limiting at the authentication endpoint for an internet-facing deployment.

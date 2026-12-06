@@ -26,6 +26,14 @@ The phone field uses a telephone keyboard and stores the submitted string as ent
 
 ## Upload behavior
 
-The media form uses the shared file field. Its browser accept list comes from the server's enabled formats. The media script activates on forms with `data-upload`, sends the file and CSRF token on selection, displays transfer progress, then refreshes the library after a successful save. Validation messages appear alongside the form. The Upload button submits a regular multipart POST when JavaScript is disabled. See [media configuration](media.md) for storage and image processing.
+The media form uses the shared file field. Each uploading field declares its own MIME-to-extension map. Use the same server-owned field definition in the view and in the POST handler. The media script activates on forms with `data-upload`, sends the file and CSRF token on selection, displays transfer progress, then refreshes the library after a successful save. Validation messages appear alongside the form. The Upload button submits a regular multipart POST when JavaScript is disabled. See [media configuration](media.md) for storage and image processing.
+
+For example, define a PDF-only invoice input in your module:
+
+```php
+return new \Zi\FileInput('invoice', ['application/pdf' => 'pdf']);
+```
+
+Load that definition as `$input` in both entry points. In the view use `echo $input->render('Invoice', ['required' => true]);`. After authorization and CSRF validation in the handler use `(new \Modules\Media\Upload($config))->decode($input, $_FILES)` to obtain the storage name, MIME type and bytes. A second input can accept different formats on the same form.
 
 The public gallery only exercises native controls in the browser. It has no submit endpoint. For a new upload endpoint use the authenticated media module as the working example and enforce the application's own access rules.

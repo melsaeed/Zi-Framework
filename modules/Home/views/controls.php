@@ -20,6 +20,6 @@
 <?= Field::render('select', 'language', $copy['language'], ['value' => $locale, 'choices' => ['en' => 'English', 'ar' => 'العربية']]) ?>
 <?= Field::render('number', 'quantity', $copy['quantity']) ?>
 <?= Field::render('textarea', 'notes', $copy['notes']) ?>
-<?= Field::render('file', 'attachment', $copy['attachment']) ?>
+<?= (new \Zi\FileInput('attachment', ['application/pdf' => 'pdf', 'text/plain' => 'txt']))->render($copy['attachment']) ?>
 <?= Field::render('checkbox', 'updates', $copy['updates']) ?>
 </div></section></main></body></html>

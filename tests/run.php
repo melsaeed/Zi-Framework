@@ -88,7 +88,7 @@ foreach (['en' => 'ltr', 'ar' => 'rtl'] as $lang => $dir) {
         && str_contains($gallery->body, 'paper.css'), "frontend controls $lang");
 }
 $library = $ui->view->render('Media', 'library', 'en', ['page' => 1, 'items' => [], 'token' => 'test',
-    'types' => ['image/jpeg' => 'jpg']], admin: true);
+    'input' => new \Zi\FileInput('file', ['image/jpeg' => 'jpg'])], admin: true);
 check(str_contains($library, 'midnight.css') && str_contains($library, 'accept="image/jpeg"')
     && str_contains($library, 'data-upload'), 'independent admin theme and configured uploader');
 foreach (['+971 50 123 4567', '001-202-555-0123 ext. 8', '٠١٠١٢٣٤٥٦٧٨', '*123#', '01234'] as $phone) {
@@ -99,3 +99,22 @@ $field = \Zi\Field::render('textarea', 'note', '<label>', ['value' => '</textare
 check(str_contains($field, '&lt;/textarea&gt;') && str_contains($field, '&lt;label&gt;')
     && str_contains($field, 'aria-describedby="note-help note-error"') && str_contains($field, 'aria-invalid="true"'),
     'escaped field content and accessible validation');
+
+$pdf = new \Zi\FileInput('invoice', ['application/pdf' => 'pdf']);
+$text = new \Zi\FileInput('notes', ['text/plain' => 'txt']);
+$sample = tempnam(sys_get_temp_dir(), 'zi-field');
+try {
+    file_put_contents($sample, "Ordinary text named by a client as invoice.pdf.\n");
+    check($text->detect($sample) === 'text/plain', 'text upload accepted by notes field');
+    try {
+        $pdf->detect($sample);
+        throw new LogicException('Invoice field accepted plain text');
+    } catch (DomainException) {
+        check(true, 'same content rejected by PDF-only field');
+    }
+    file_put_contents($sample, "%PDF-1.7\n%%EOF\n");
+    check($pdf->detect($sample) === 'application/pdf', 'PDF detected from content');
+    check(str_contains($pdf->render('Invoice', ['accept'=>'*/*']), 'accept="application/pdf"'), 'rendered picker matches enforced file types');
+} finally {
+    unlink($sample);
+}
