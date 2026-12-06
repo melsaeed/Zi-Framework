@@ -30,7 +30,7 @@ Run `php brightery make:module ProductCatalog` in your development checkout. Ope
 | Languages | Register the locale and direction in `App::LOCALES`. Add a dictionary under the module's `lang/` directory. English provides fallback strings. |
 | Themes | Set `APP_THEME=paper` or `midnight`. Register additional themes in `config/themes.php`, provide their CSS and optionally override module templates in `themes/{theme}/{module}/{template}.php`. |
 | SEO | Home includes per-language canonical URLs, alternate languages, a sitemap and a robots endpoint. Set the public origin explicitly. Extend the sitemap when adding indexable pages. |
-| Media | The private library uploads on file selection, lists saved files and serves authenticated downloads. Each file input defines its accepted formats. Media settings control size, image dimensions and center crop or proportional resize. See [media setup](docs/media.md). |
+| Media | The private library uploads on file selection, lists saved files and serves authenticated downloads. Each file input defines its accepted formats, byte limit, image dimensions and center crop or proportional resize. See [media setup](docs/media.md). |
 | Cache | `Cache::remember` stores JSON-compatible values with an expiry. Public HTML cache keys include locale, theme and origin. Clear manually with `php brightery cache:clear`. |
 
 Read [the contributor and AI guide](AGENTS.md) for a module walkthrough, project conventions and local verification. PHP 8.6 is a compatibility target. Run the suite and MySQL integration checks on each target runtime before declaring support.

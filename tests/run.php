@@ -60,8 +60,8 @@ $source = tempnam(sys_get_temp_dir(), 'zi-image');
 try {
     imagepng(imagecreatetruecolor(80, 40), $source);
     foreach (['fit' => [20, 10], 'crop' => [20, 20]] as $mode => $expected) {
-        $processor = new \Modules\Media\ImageProcessor(new Config(['MEDIA_IMAGE_MODE' => $mode,
-            'MEDIA_IMAGE_WIDTH' => '20', 'MEDIA_IMAGE_HEIGHT' => '20']));
+        $processor = new \Modules\Media\ImageProcessor(new \Zi\FileInput('photo', ['image/png' => 'png'],
+            imageMode: $mode, imageWidth: 20, imageHeight: 20));
         $size = getimagesizefromstring($processor->render($source));
         check([$size[0], $size[1]] === $expected && $size['mime'] === 'image/webp', "WebP $mode");
     }
@@ -117,4 +117,15 @@ try {
     check(str_contains($pdf->render('Invoice', ['accept'=>'*/*']), 'accept="application/pdf"'), 'rendered picker matches enforced file types');
 } finally {
     unlink($sample);
+}
+
+$small = new \Zi\FileInput('avatar', ['image/png' => 'png'], maxBytes: 100);
+$large = new \Zi\FileInput('banner', ['image/png' => 'png'], maxBytes: 200);
+$small->checkSize(100);
+$large->checkSize(101);
+try {
+    $small->checkSize(101);
+    throw new LogicException('Expected field-specific size rejection');
+} catch (DomainException) {
+    check(true, 'different inputs enforce independent byte limits, including exact boundary');
 }

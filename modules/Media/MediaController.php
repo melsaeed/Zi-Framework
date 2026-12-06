@@ -35,7 +35,7 @@ final readonly class MediaController
     {
         try {
             $input = require __DIR__ . '/fields/file.php';
-            $values = (new Upload($this->app->config))->decode($input, $_FILES);
+            $values = (new Upload())->decode($input, $_FILES);
             $this->media->save(...$values);
         } catch (\DomainException $error) {
             return new Response($error->getMessage(), 422);

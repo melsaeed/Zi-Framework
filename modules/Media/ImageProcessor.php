@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace Modules\Media;
 
-use Zi\Config;
+use Zi\FileInput;
 
 final readonly class ImageProcessor
 {
-    public function __construct(private Config $config) {}
+    public function __construct(private FileInput $input) {}
 
     public function render(string $path): string
     {
@@ -16,18 +16,15 @@ final readonly class ImageProcessor
             throw new \DomainException('Invalid image or image exceeds eight megapixels.');
         }
         [$w, $h] = $size;
-        $width = max(1, min(2400, (int) $this->config->get('MEDIA_IMAGE_WIDTH', '1600')));
-        $height = max(1, min(2400, (int) $this->config->get('MEDIA_IMAGE_HEIGHT', '1200')));
-        $mode = $this->config->get('MEDIA_IMAGE_MODE', 'fit');
-        if ($mode === 'crop') {
+        $width = $this->input->imageWidth;
+        $height = $this->input->imageHeight;
+        if ($this->input->imageMode === 'crop') {
             $srcW = max(1, (int) min($w, $h * $width / $height));
             $srcH = max(1, (int) min($h, $w * $height / $width));
-        } elseif ($mode === 'fit') {
+        } else {
             $ratio = min(1, $width / $w, $height / $h);
             [$srcW, $srcH] = [$w, $h];
             [$width, $height] = [max(1, (int) ($w * $ratio)), max(1, (int) ($h * $ratio))];
-        } else {
-            throw new \RuntimeException('Invalid MEDIA_IMAGE_MODE');
         }
         $source = imagecreatefromstring(file_get_contents($path));
         if (!$source) {

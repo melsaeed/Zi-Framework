@@ -6,7 +6,7 @@ require ZI_ROOT . '/resources/views/admin-start.php';
 <form method="post" enctype="multipart/form-data" action="/admin/media" data-upload>
 <input type="hidden" name="csrf" value="<?= $escape($token) ?>">
 <?= $input->render('Choose a file', ['required' => true,
-    'help' => 'Uploads when selected. Allowed formats: ' . strtoupper(implode(', ', $input->types))]) ?>
+    'help' => 'Uploads when selected. Allowed formats: ' . strtoupper(implode(', ', $input->types)) . '. Max: ' . number_format($input->maxBytes) . ' bytes.']) ?>
 <div class="actions"><button>Upload</button><progress hidden aria-label="Upload progress" max="100"></progress>
 <output aria-live="polite"></output></div></form></section>
 <section class="panel"><h2>Saved files</h2>

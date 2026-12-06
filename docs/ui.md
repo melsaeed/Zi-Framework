@@ -34,6 +34,6 @@ For example, define a PDF-only invoice input in your module:
 return new \Zi\FileInput('invoice', ['application/pdf' => 'pdf']);
 ```
 
-Load that definition as `$input` in both entry points. In the view use `echo $input->render('Invoice', ['required' => true]);`. After authorization and CSRF validation in the handler use `(new \Modules\Media\Upload($config))->decode($input, $_FILES)` to obtain the storage name, MIME type and bytes. A second input can accept different formats on the same form.
+Load that definition as `$input` in both entry points. In the view use `echo $input->render('Invoice', ['required' => true]);`. After authorization and CSRF validation in the handler use `(new \Modules\Media\Upload())->decode($input, $_FILES)` to obtain the storage name, MIME type and bytes. A second input can use different formats, byte limits and image dimensions on the same form.
 
 The public gallery only exercises native controls in the browser. It has no submit endpoint. For a new upload endpoint use the authenticated media module as the working example and enforce the application's own access rules.

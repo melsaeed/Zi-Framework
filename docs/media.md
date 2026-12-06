@@ -6,10 +6,19 @@ Open `/admin/media` over HTTPS. Selecting a file starts its upload. The Upload b
 
 Set accepted formats on the library input in `modules/Media/fields/file.php`. The same input renders the picker and checks uploaded content with Fileinfo. When upgrading a site with a customized `MEDIA_TYPES` value, copy its intended formats into that input before deployment. The shipped library input accepts JPEG, PNG, WebP, PDF and plain text. Existing stored files remain available.
 
-| Setting | Meaning |
+Set processing options directly on each input. For example, a profile photo can use a square crop:
+
+```php
+$avatar = new \Zi\FileInput('avatar', ['image/jpeg' => 'jpg', 'image/png' => 'png'],
+    maxBytes: 2097152, imageMode: 'crop', imageWidth: 384, imageHeight: 384);
+```
+
+| Input option | Behavior |
 | --- | --- |
-| MEDIA_MAX_BYTES | Input and output byte limit, capped at 10 MB. Align PHP upload_max_filesize, post_max_size, Nginx client_max_body_size and MySQL max_allowed_packet with this value and allow room for request overhead. |
-| MEDIA_IMAGE_MODE | fit preserves the aspect ratio without enlarging. crop fills the target dimensions with a center crop. |
-| MEDIA_IMAGE_WIDTH and MEDIA_IMAGE_HEIGHT | Output bounds for fit or exact dimensions for crop. Each dimension is capped at 2400 pixels. |
+| maxBytes | Maximum input and processed output size. Default 5 MiB, ceiling 10,000,000 bytes. Align PHP, Nginx and MySQL transport limits with your largest field. |
+| imageMode | `fit` keeps the aspect ratio without enlargement. `crop` takes a centered crop and scales to the requested dimensions. |
+| imageWidth and imageHeight | Output bounds for fit or exact dimensions for crop. Defaults are 1600 × 1200, with a maximum of 2400 per dimension. |
+
+For an existing installation with customized `MEDIA_MAX_BYTES` or `MEDIA_IMAGE_*` values, transfer those values to the library input when upgrading.
 
 Accepted JPEG, PNG and WebP images are decoded with GD and saved as WebP. Source images are limited to eight megapixels. PDF and plain text remain private downloads. Other explicitly allowed MIME types are stored as private downloads with the extension declared on the input. Use server-side rate limiting at the authentication endpoint for an internet-facing deployment.
