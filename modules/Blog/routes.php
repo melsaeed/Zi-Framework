@@ -10,7 +10,8 @@ return static function (App $app): void {
         $app->router->add('GET', "/$locale/blog", static fn() => $blog->listing($locale));
         $app->router->add('GET', "/$locale/blog/{slug}", static fn(string $slug) => $blog->article($locale, $slug));
     }
-    $app->router->add('GET', '/admin/blog', static fn() => Admin::handle($app->config, static fn() => $blog->listing('en', true)));
+    $app->router->add('GET', '/admin/blog', static fn() => Admin::handle($app->config, static fn($token) => $blog->listing('en', $token)));
+    $app->router->add('POST', '/admin/blog/bulk', static fn() => Admin::handle($app->config, $blog->bulk(...), write: true));
     foreach (['GET', 'POST'] as $method) {
         $write = $method === 'POST';
         $app->router->add($method, '/admin/blog/new', static fn() => Admin::handle($app->config,

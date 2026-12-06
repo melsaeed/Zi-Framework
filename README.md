@@ -44,7 +44,7 @@ Deploy the files and run `php brightery update` to install both modules. Set `AD
 | Page | Use |
 | --- | --- |
 | `/admin/system` | Set the homepage title and description separately for English and Arabic. Empty values restore the localized defaults. Saving clears cached pages. |
-| `/admin/blog` | Filter by status or title, create posts and edit existing posts. A revision check prevents a stale form from overwriting a newer save. |
+| `/admin/blog` | Filter by language, status or title. Select individual posts or the current page to move them to Trash or restore them as private drafts. If any selection is stale or ineligible, the entire batch is rolled back. A revision check prevents a stale form from overwriting a newer save. |
 | `/en/blog` and `/ar/blog` | Browse published posts in that language, newest publication first. Each article has a canonical URL and an optional search description from its summary. |
 
 Each post has a language, a lowercase ASCII URL slug, title, summary and plain-text body. Blank lines separate paragraphs. Save as **draft** for private editing or **published** to make it public. Choose **trash** to withdraw it. Filter the admin list by Trash to restore it. Each language can reuse the same slug. Changing a published slug changes its URL.

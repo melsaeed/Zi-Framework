@@ -64,10 +64,39 @@ final readonly class Posts
         $where = $criteria ? ' WHERE ' . implode(' AND ', $criteria) : '';
         $order = $status === 'published' ? 'published_at' : 'updated_at';
         $offset = (max(1, min(1000000, $page)) - 1) * self::LIMIT;
-        $q = $this->db->prepare("SELECT id,locale,slug,title,summary,status,published_at FROM zi_blog_posts$where
+        $q = $this->db->prepare("SELECT id,locale,slug,title,summary,status,published_at,revision FROM zi_blog_posts$where
             ORDER BY $order DESC,id DESC LIMIT " . (self::LIMIT + 1) . " OFFSET $offset");
         $q->execute($params);
         return $q->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function changeStatus(array $selected, string $action): bool
+    {
+        [$target, $condition] = match ($action) {
+            'trash' => ['trash', "status IN ('draft','published')"],
+            'restore' => ['draft', "status='trash'"],
+        };
+        $update = $this->db->prepare("UPDATE zi_blog_posts SET status=?,updated_at=?,revision=revision+1
+            WHERE id=? AND revision=? AND $condition");
+        ksort($selected);
+        $now = gmdate('Y-m-d H:i:s');
+        $this->db->beginTransaction();
+        try {
+            foreach ($selected as $id => $revision) {
+                $update->execute([$target, $now, $id, $revision]);
+                if ($update->rowCount() !== 1) {
+                    $this->db->rollBack();
+                    return false;
+                }
+            }
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
     }
 
     public function find(string $id): array|false

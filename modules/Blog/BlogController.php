@@ -14,19 +14,45 @@ final readonly class BlogController
         return new Posts($this->app->db->connect());
     }
 
-    public function listing(string $locale, bool $admin = false): Response
+    public function listing(string $locale, ?string $token = null): Response
     {
+        $admin = $token !== null;
         $page = max(1, min(1000000, (int) ($_GET['page'] ?? 1)));
         $status = $admin ? ($_GET['status'] ?? '') : 'published';
         $search = $admin ? ($_GET['q'] ?? '') : '';
+        $language = $admin ? ($_GET['language'] ?? '') : $locale;
+        if (!is_string($language) || ($language !== '' && !isset(App::LOCALES[$language]))) {
+            return new Response('Invalid language', 422);
+        }
         if (!in_array($status, ['', ...Posts::STATES], true) || !is_string($search) || strlen($search) > 800) {
             return new Response('Invalid filters', 422);
         }
-        $rows = $this->posts()->page($page, $admin ? '' : $locale, $status, $search);
+        $rows = $this->posts()->page($page, $language, $status, $search);
         $next = count($rows) > Posts::LIMIT;
         $items = array_slice($rows, 0, Posts::LIMIT);
         return new Response($this->app->view->render('Blog', $admin ? 'admin-list' : 'listing', $locale,
-            compact('page','items','next','status','search'), admin: $admin));
+            compact('page','items','next','status','search','language','token'), admin: $admin));
+    }
+
+    public function bulk(): Response
+    {
+        $action = $_POST['action'] ?? '';
+        $selected = $_POST['selected'] ?? [];
+        if (!in_array($action, ['trash', 'restore'], true) || !is_array($selected)
+            || !$selected || count($selected) > Posts::LIMIT) {
+            return new Response('Select an action and at least one post on this page.', 422);
+        }
+        foreach ($selected as $id => $revision) {
+            if (!preg_match('/^[a-f0-9]{32}$/D', (string) $id)
+                || filter_var($revision, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+                return new Response('Invalid selection. Reload the list.', 422);
+            }
+        }
+        if (!$this->posts()->changeStatus($selected, $action)) {
+            return new Response('No posts changed. Reload the list and select posts eligible for this action.', 409);
+        }
+        $query = http_build_query(array_intersect_key($_GET, array_flip(['page','status','q','language'])));
+        return new Response('', 303, ['Location' => '/admin/blog' . ($query === '' ? '' : '?' . $query)]);
     }
 
     public function article(string $locale, string $slug): Response
