@@ -1,0 +1,12 @@
+<?php
+declare(strict_types=1);
+
+use Modules\{{name}}\{{name}}Controller;
+use Zi\{App, Response};
+
+return static function (App $app): void {
+    $controller = new {{name}}Controller($app->view);
+    foreach (array_keys(App::LOCALES) as $locale) {
+        $app->router->add('GET', "/$locale/{{slug}}", static fn(): Response => $controller->index($locale));
+    }
+};

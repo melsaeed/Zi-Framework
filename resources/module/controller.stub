@@ -1,0 +1,16 @@
+<?php
+declare(strict_types=1);
+
+namespace Modules\{{name}};
+
+use Zi\{Response, View};
+
+final readonly class {{name}}Controller
+{
+    public function __construct(private View $view) {}
+
+    public function index(string $locale): Response
+    {
+        return new Response($this->view->render('{{name}}', 'index', $locale));
+    }
+}

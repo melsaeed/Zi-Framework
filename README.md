@@ -18,6 +18,10 @@ Apache rewrite rules ship in `public/.htaccess`. For Nginx, adapt [the location 
 
 `php brightery update` acquires a MySQL advisory lock, checks every recorded migration against the release before running pending SQL, applies new migrations in manifest and filename order, and switches the file cache to a new generation. Requests already generating a page can finish without overwriting entries in the new generation. It exits nonzero on failure. MySQL DDL can commit immediately, so each migration must be individually safe to repeat. If preflight reports a missing or changed migration, restore the original script and its module manifest entry, then retry. Use a new migration file for schema corrections. Deliver the release files through your usual deployment process before running the command. The command does not download code.
 
+## Create a module
+
+Run `php brightery make:module ProductCatalog` in your development checkout. Open `/en/product-catalog` or `/ar/product-catalog`. Edit the controller, view and language files in `modules/ProductCatalog/`. Both dictionaries start with the module name as an editable title. The generated `zi.enabled` file registers the module. Commit the whole directory with the feature and deploy normally.
+
 ## Customize the starter
 
 | Feature | Entry point |
