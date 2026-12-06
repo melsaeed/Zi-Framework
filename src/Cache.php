@@ -17,7 +17,12 @@ final readonly class Cache
     public function remember(string $key, int $ttl, callable $producer): mixed
     {
         $this->prepare();
-        $file = $this->directory . '/' . hash('sha256', $key) . '.json';
+        $marker = $this->directory . '/generation';
+        $generation = is_file($marker) ? file_get_contents($marker) : 'initial';
+        if ($generation === false) {
+            throw new \RuntimeException('Cannot read cache generation');
+        }
+        $file = $this->directory . '/' . $generation . '-' . hash('sha256', $key) . '.json';
         $raw = @file_get_contents($file);
         $item = $raw === false ? null : json_decode($raw, true);
         if (is_array($item) && ($item['expires'] ?? 0) > time()) {
@@ -25,9 +30,16 @@ final readonly class Cache
         }
         $value = $producer();
         $json = json_encode(['expires' => time() + $ttl, 'value' => $value], JSON_THROW_ON_ERROR);
+        $this->write($file, $json);
+        return $value;
+    }
+
+    private function write(string $file, string $contents): void
+    {
         $tmp = tempnam($this->directory, 'zi-');
         try {
-            if ($tmp === false || file_put_contents($tmp, $json) !== strlen($json) || !rename($tmp, $file)) {
+            if ($tmp === false || file_put_contents($tmp, $contents) !== strlen($contents)
+                || !chmod($tmp, 0640) || !rename($tmp, $file)) {
                 throw new \RuntimeException('Cannot write cache');
             }
         } finally {
@@ -35,14 +47,18 @@ final readonly class Cache
                 unlink($tmp);
             }
         }
-        return $value;
     }
 
     public function clear(): void
     {
         $this->prepare();
-        foreach (glob($this->directory . '/*.json') ?: [] as $file) {
-            if (!unlink($file) && is_file($file)) {
+        $previous = glob($this->directory . '/*.json');
+        if ($previous === false) {
+            throw new \RuntimeException('Cannot list cache entries');
+        }
+        $this->write($this->directory . '/generation', bin2hex(random_bytes(16)));
+        foreach ($previous as $file) {
+            if (!@unlink($file) && is_file($file)) {
                 throw new \RuntimeException('Cannot clear cache');
             }
         }

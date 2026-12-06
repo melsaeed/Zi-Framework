@@ -39,8 +39,15 @@ try {
     check($cache->remember('key', 30, fn() => 'second') === 'first', 'cache hit');
     $cache->clear();
     check($cache->remember('key', 30, fn() => 'second') === 'second', 'cache invalidation');
+    $cache->remember('overlap', 60, function () use ($cache) {
+        $cache->clear();
+        $cache->remember('overlap', 60, fn() => 'new release');
+        return 'old release';
+    });
+    check($cache->remember('overlap', 60, fn() => 'miss') === 'new release', 'late writer cannot overwrite new release');
 } finally {
     $cache->clear();
+    unlink($directory . '/generation');
     rmdir($directory);
 }
 $router = new Router();
@@ -60,4 +67,16 @@ try {
     }
 } finally {
     unlink($source);
+}
+
+$scripts = ['Catalog/001.sql' => 'first', 'Catalog/002.sql' => 'second'];
+$history = ['Catalog/002.sql' => hash('sha256', 'second')];
+check(\Zi\MigrationPlan::pending($scripts, $history) === ['Catalog/001.sql' => 'first'], 'migration order and applied entries');
+foreach (['Catalog/003.sql' => 'missing', 'Catalog/002.sql' => 'changed'] as $name => $reason) {
+    try {
+        \Zi\MigrationPlan::pending($scripts, [$name => hash('sha256', 'older')]);
+        throw new LogicException("Expected $reason migration rejection");
+    } catch (RuntimeException $error) {
+        check(str_contains($error->getMessage(), $reason), "preflight rejects $reason migration");
+    }
 }

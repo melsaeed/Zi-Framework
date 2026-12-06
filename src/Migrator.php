@@ -22,21 +22,27 @@ final readonly class Migrator
                 name VARCHAR(190) PRIMARY KEY, checksum CHAR(64) NOT NULL,
                 applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB');
             $history = $this->pdo->query('SELECT name, checksum FROM zi_migrations')->fetchAll(PDO::FETCH_KEY_PAIR);
+            $scripts = [];
             foreach (require ZI_ROOT . '/config/modules.php' as $module) {
-                foreach (glob(ZI_ROOT . "/modules/$module/migrations/*.sql") ?: [] as $file) {
+                $files = glob(ZI_ROOT . "/modules/$module/migrations/*.sql");
+                if ($files === false) {
+                    throw new \RuntimeException("Cannot list migrations for $module");
+                }
+                foreach ($files as $file) {
                     $name = "$module/" . basename($file);
                     $sql = file_get_contents($file);
-                    $checksum = hash('sha256', $sql);
-                    if (isset($history[$name])) {
-                        if (!hash_equals($history[$name], $checksum)) {
-                            throw new \RuntimeException("Applied migration changed: $name");
-                        }
-                        continue;
+                    if ($sql === false || trim($sql) === '') {
+                        throw new \RuntimeException("Unreadable or empty migration: $name");
                     }
-                    $this->pdo->exec($sql);
-                    $this->pdo->prepare('INSERT INTO zi_migrations (name, checksum) VALUES (?, ?)')->execute([$name, $checksum]);
-                    echo "Applied $name\n";
+                    $scripts[$name] = $sql;
                 }
+            }
+            $pending = MigrationPlan::pending($scripts, $history);
+            $record = $this->pdo->prepare('INSERT INTO zi_migrations (name, checksum) VALUES (?, ?)');
+            foreach ($pending as $name => $sql) {
+                $this->pdo->exec($sql);
+                $record->execute([$name, hash('sha256', $sql)]);
+                echo "Applied $name\n";
             }
             $after();
         } finally {

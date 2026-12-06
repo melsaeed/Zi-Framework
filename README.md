@@ -8,7 +8,7 @@ Use PHP 8.5 CLI and FPM, MySQL 8, PDO MySQL, Fileinfo and GD with WebP support. 
 
 1. Clone the repository and copy `.env.example` to `.env`.
 2. Set `APP_URL` to the site's public origin. Create a MySQL database and set its credentials in `.env`. Use an account scoped to that database.
-3. Make `storage/` writable by the deploy and web users. Point the web document root at `public/`.
+3. Run the deploy command as the site user, or configure a shared group with inherited group ownership and write access on the cache directory for both deploy and web users. Point the web document root at `public/`.
 4. Run `php brightery update` from the project root. Use the same command after each code deployment.
 5. For local browsing, set `APP_URL=http://localhost:8000` and run `php -S localhost:8000 -t public dev-router.php`. Open `/en/` or `/ar/`.
 
@@ -16,7 +16,7 @@ Apache rewrite rules ship in `public/.htaccess`. For Nginx, adapt [the location 
 
 ## What the deploy command does
 
-`php brightery update` acquires a MySQL advisory lock, applies pending module migrations in manifest and filename order, verifies the checksums of applied scripts present in the release, and clears the application file cache. It exits nonzero on failure. MySQL DDL can commit immediately, so each migration must be individually safe to repeat. Keep applied files in the repository. Deliver the release files through your usual deployment process before running the command. The command does not download code.
+`php brightery update` acquires a MySQL advisory lock, checks every recorded migration against the release before running pending SQL, applies new migrations in manifest and filename order, and switches the file cache to a new generation. Requests already generating a page can finish without overwriting entries in the new generation. It exits nonzero on failure. MySQL DDL can commit immediately, so each migration must be individually safe to repeat. If preflight reports a missing or changed migration, restore the original script and its module manifest entry, then retry. Use a new migration file for schema corrections. Deliver the release files through your usual deployment process before running the command. The command does not download code.
 
 ## Customize the starter
 
