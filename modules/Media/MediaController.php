@@ -41,7 +41,8 @@ final readonly class MediaController
     {
         $page = max(1, min(1000000, (int) ($_GET['page'] ?? 1)));
         $items = $this->media->page($page);
-        return new Response($this->app->view->render('Media', 'library', 'en', compact('page', 'items', 'token')));
+        $types = (new Upload($this->app->config))->enabledTypes();
+        return new Response($this->app->view->render('Media', 'library', 'en', compact('page', 'items', 'token', 'types'), admin: true));
     }
 
     private function upload(string $token): Response
@@ -54,6 +55,9 @@ final readonly class MediaController
             $this->media->save(...$values);
         } catch (\DomainException $error) {
             return new Response($error->getMessage(), 422);
+        }
+        if (($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json') {
+            return new Response('{"saved":true}', 201, ['Content-Type' => 'application/json']);
         }
         return new Response('', 303, ['Location' => '/admin/media']);
     }

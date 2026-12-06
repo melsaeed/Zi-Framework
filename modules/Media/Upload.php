@@ -12,6 +12,12 @@ final readonly class Upload
 
     public function __construct(private Config $config) {}
 
+    public function enabledTypes(): array
+    {
+        $configured = array_map('trim', explode(',', $this->config->get('MEDIA_TYPES', 'jpg,png,webp,pdf,txt')));
+        return array_intersect(self::TYPES, $configured);
+    }
+
     public function decode(array $file): array
     {
         if (($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
@@ -25,7 +31,7 @@ final readonly class Upload
         }
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
         $ext = self::TYPES[$mime] ?? '';
-        $enabled = explode(',', $this->config->get('MEDIA_TYPES', 'jpg,png,webp,pdf,txt'));
+        $enabled = $this->enabledTypes();
         if ($ext === '' || !in_array($ext, $enabled, true)) {
             throw new \DomainException('Unsupported file type.');
         }

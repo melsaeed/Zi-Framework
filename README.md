@@ -34,3 +34,5 @@ Run `php brightery make:module ProductCatalog` in your development checkout. Ope
 | Cache | `Cache::remember` stores JSON-compatible values with an expiry. Public HTML cache keys include locale, theme and origin. Clear manually with `php brightery cache:clear`. |
 
 Read [the contributor and AI guide](AGENTS.md) for a module walkthrough, project conventions and local verification. PHP 8.6 is a compatibility target. Run the suite and MySQL integration checks on each target runtime before declaring support.
+
+See the [UI component guide](docs/ui.md) for frontend and admin themes, international phone entry and reusable form controls.

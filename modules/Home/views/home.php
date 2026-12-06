@@ -10,6 +10,6 @@
 <?php endforeach ?>
 <link rel="stylesheet" href="/assets/<?= $escape($theme) ?>.css">
 </head>
-<body><main><p>Brightery</p><h1><?= $escape($copy['title']) ?></h1>
-<p><?= $escape($copy['description']) ?></p>
-<nav aria-label="<?= $escape($copy['language']) ?>"><a href="/en/" lang="en">English</a> · <a href="/ar/" lang="ar">العربية</a></nav></main></body></html>
+<body><header class="bar"><strong>Zi <span>Brightery</span></strong><nav aria-label="<?= $escape($copy['language']) ?>"><a href="/en/" lang="en">English</a> · <a href="/ar/" lang="ar">العربية</a></nav></header><main><h1><?= $escape($copy['title']) ?></h1>
+<p class="lead"><?= $escape($copy['description']) ?></p>
+<div class="actions"><a class="action" href="/<?= $escape($locale) ?>/controls"><?= $escape($copy['controls']) ?></a></div></main></body></html>

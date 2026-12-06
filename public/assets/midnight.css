@@ -1,2 +1,2 @@
 @import url("base.css");
-:root { color-scheme: dark; --bg: #101b2a; --ink: #eef2fa; --accent: #80d8cc; }
+:root { color-scheme:dark; --bg:#101921; --surface:#19262e; --ink:#edf4f2; --muted:#aec2c2; --line:#45585d; --accent:#90dcc1; --soft:#263e3c; --button-ink:#102a23; --error:#ffabb3; }

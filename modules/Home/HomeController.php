@@ -22,6 +22,7 @@ final readonly class HomeController
     {
         $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
         foreach (array_keys(App::LOCALES) as $locale) {
+            $xml .= '<url><loc>' . $this->app->config->origin() . "/$locale/controls</loc></url>";
             $xml .= '<url><loc>' . $this->app->config->origin() . "/$locale/</loc></url>";
         }
         return new Response($xml . '</urlset>', 200, ['Content-Type' => 'application/xml']);

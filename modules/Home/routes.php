@@ -8,6 +8,7 @@ return static function (App $app): void {
     $home = new HomeController($app);
     $app->router->add('GET', '/', static fn() => new Response('', 302, ['Location' => '/en/']));
     foreach (App::LOCALES as $locale => $direction) {
+        $app->router->add('GET', "/$locale/controls", static fn() => new Response($app->view->render('Home', 'controls', $locale)));
         $app->router->add('GET', "/$locale/", static fn() => $home->index($locale));
     }
     $app->router->add('GET', '/sitemap.xml', static fn() => $home->sitemap());

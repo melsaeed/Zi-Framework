@@ -80,3 +80,22 @@ foreach (['Catalog/003.sql' => 'missing', 'Catalog/002.sql' => 'changed'] as $na
         check(str_contains($error->getMessage(), $reason), "preflight rejects $reason migration");
     }
 }
+
+$ui = new App(new Config(['APP_THEME' => 'paper', 'ADMIN_THEME' => 'midnight']));
+foreach (['en' => 'ltr', 'ar' => 'rtl'] as $lang => $dir) {
+    $gallery = $ui->router->dispatch('GET', "/$lang/controls");
+    check($gallery->status === 200 && str_contains($gallery->body, "dir=\"$dir\"")
+        && str_contains($gallery->body, 'paper.css'), "frontend controls $lang");
+}
+$library = $ui->view->render('Media', 'library', 'en', ['page' => 1, 'items' => [], 'token' => 'test',
+    'types' => ['image/jpeg' => 'jpg']], admin: true);
+check(str_contains($library, 'midnight.css') && str_contains($library, 'accept="image/jpeg"')
+    && str_contains($library, 'data-upload'), 'independent admin theme and configured uploader');
+foreach (['+971 50 123 4567', '001-202-555-0123 ext. 8', '٠١٠١٢٣٤٥٦٧٨', '*123#', '01234'] as $phone) {
+    $control = \Zi\Field::render('tel', 'phone', 'Phone', ['value' => $phone]);
+    check(str_contains($control, 'value="' . $phone . '"') && !str_contains($control, 'pattern='), "preserve phone $phone");
+}
+$field = \Zi\Field::render('textarea', 'note', '<label>', ['value' => '</textarea>', 'help' => 'Hint', 'error' => 'Error']);
+check(str_contains($field, '&lt;/textarea&gt;') && str_contains($field, '&lt;label&gt;')
+    && str_contains($field, 'aria-describedby="note-help note-error"') && str_contains($field, 'aria-invalid="true"'),
+    'escaped field content and accessible validation');

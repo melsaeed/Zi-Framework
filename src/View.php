@@ -7,22 +7,25 @@ final readonly class View
 {
     public function __construct(private Config $config) {}
 
-    public function theme(): string
+    public function theme(bool $admin = false): string
     {
         $theme = $this->config->get('APP_THEME', 'paper');
+        if ($admin) {
+            $theme = $this->config->get('ADMIN_THEME', $theme);
+        }
         if (!in_array($theme, require ZI_ROOT . '/config/themes.php', true)) {
-            throw new \RuntimeException('Unknown APP_THEME');
+            throw new \RuntimeException('Unknown theme setting');
         }
         return $theme;
     }
 
-    public function render(string $module, string $template, string $locale, array $data = []): string
+    public function render(string $module, string $template, string $locale, array $data = [], bool $admin = false): string
     {
         if (!in_array($module, require ZI_ROOT . '/config/modules.php', true)
             || !array_key_exists($locale, App::LOCALES) || !preg_match('/^[a-z0-9_-]+$/D', $template)) {
             throw new \InvalidArgumentException('Unknown view');
         }
-        $theme = $this->theme();
+        $theme = $this->theme($admin);
         $origin = $this->config->origin();
         $dir = ZI_ROOT . "/modules/$module";
         $copy = is_file("$dir/lang/en.php") ? require "$dir/lang/en.php" : [];
