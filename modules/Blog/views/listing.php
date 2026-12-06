@@ -4,6 +4,7 @@ $path = "/$locale/blog" . ($page > 1 ? "?page=$page" : '');
 require __DIR__ . '/header.php';
 ?>
 <h1><?= $escape($title) ?></h1>
+<a href="/<?= $escape($locale) ?>/blog/feed.xml"><?= $escape($copy['feed']) ?></a>
 <?php if (!$items): ?><p><?= $escape($copy['empty']) ?></p><?php endif ?>
 <?php foreach ($items as $item): ?><article class="panel">
 <h2><a href="/<?= $escape($locale) ?>/blog/<?= $escape($item['slug']) ?>"><?= $escape($item['title']) ?></a></h2>

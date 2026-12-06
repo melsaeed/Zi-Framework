@@ -8,6 +8,7 @@ return static function (App $app): void {
     $blog = new BlogController($app);
     foreach (array_keys(App::LOCALES) as $locale) {
         $app->router->add('GET', "/$locale/blog", static fn() => $blog->listing($locale));
+        $app->router->add('GET', "/$locale/blog/feed.xml", static fn() => $blog->feed($locale));
         $app->router->add('GET', "/$locale/blog/{slug}", static fn(string $slug) => $blog->article($locale, $slug));
     }
     $app->router->add('GET', '/admin/blog', static fn() => Admin::handle($app->config, static fn($token) => $blog->listing('en', $token)));

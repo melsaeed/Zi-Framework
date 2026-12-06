@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Modules\Blog;
 
+use Modules\System\SiteSettings;
 use Zi\{App, Response};
 
 final readonly class BlogController
@@ -53,6 +54,16 @@ final readonly class BlogController
         }
         $query = http_build_query(array_intersect_key($_GET, array_flip(['page','status','q','language'])));
         return new Response('', 303, ['Location' => '/admin/blog' . ($query === '' ? '' : '?' . $query)]);
+    }
+
+    public function feed(string $locale): Response
+    {
+        $copy = require __DIR__ . "/lang/$locale.php";
+        $site = (new SiteSettings($this->app->db->connect()))->get($locale);
+        $title = $site['title'] === '' ? $copy['blog'] : $site['title'] . ' · ' . $copy['blog'];
+        $rows = $this->posts()->page(1, $locale, 'published');
+        return Feed::render($this->app->config->origin() . "/$locale/blog", $locale, $title,
+            $site['description'] ?: $copy['feed'], array_slice($rows, 0, Posts::LIMIT));
     }
 
     public function article(string $locale, string $slug): Response

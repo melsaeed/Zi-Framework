@@ -50,3 +50,5 @@ Deploy the files and run `php brightery update` to install both modules. Set `AD
 Each post has a language, a lowercase ASCII URL slug, title, summary and plain-text body. Blank lines separate paragraphs. Save as **draft** for private editing or **published** to make it public. Choose **trash** to withdraw it. Filter the admin list by Trash to restore it. Each language can reuse the same slug. Changing a published slug changes its URL.
 
 Run `php tests/publishing.php` in a disposable checkout for the SQLite-backed request tests. Run `php tests/mysql.php` against the dedicated empty MySQL test database for the production schema and migration replay.
+
+RSS readers can subscribe at `/en/blog/feed.xml` and `/ar/blog/feed.xml`. Each feed lists the latest 20 published articles in its language. An article keeps its feed identifier when its title or slug changes.

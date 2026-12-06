@@ -87,6 +87,30 @@ $_POST['selected'] = [$first=>'3'];
 $check($route('POST',$bulk)->status === 409,'restore requires trashed state');
 $_POST['selected'] = [];
 $check($route('POST',$bulk)->status === 422,'empty selection rejected');
+$feed = static function (string $locale) use ($route, $check): SimpleXMLElement {
+    $response = $route('GET', "/$locale/blog/feed.xml");
+    $check($response->status === 200 && str_starts_with($response->headers['Content-Type'], 'application/rss+xml'), 'feed MIME type');
+    return simplexml_load_string($response->body, SimpleXMLElement::class, LIBXML_NONET);
+};
+$check(count($feed('ar')->channel->item) === 0 && count($feed('en')->channel->item) === 0,'drafts absent from feeds');
+$article['title'] = 'News & updates';
+$article['summary'] = 'A < B & C';
+$repo->save($article,$second,3);
+$item = $feed('en')->channel->item[0];
+$check((string) $item->title === 'News & updates' && (string) $item->guid === $second
+    && html_entity_decode((string) $item->description) === $article['summary'], 'feed content and stable identifier');
+$check(count($feed('ar')->channel->item) === 0,'feed locale isolation');
+$article['slug'] = 'renamed';
+$repo->save($article,$second,4);
+$item = $feed('en')->channel->item[0];
+$check((string) $item->guid === $second && str_ends_with((string) $item->link,'/renamed'),'feed URL after rename');
+$repo->changeStatus([$second=>5],'trash');
+$check(count($feed('en')->channel->item) === 0,'trashed post absent from feed');
+for ($i = 1; $i <= 21; $i++) {
+    $article['slug'] = "item-$i";
+    $repo->save($article,bin2hex(random_bytes(16)),0);
+}
+$check(count($feed('en')->channel->item) === 20,'feed item limit');
 $app->cache->clear();
 session_start();
 session_destroy();
