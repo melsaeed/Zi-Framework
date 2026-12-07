@@ -13,6 +13,17 @@ if (!str_ends_with((string) $pdo->query('SELECT DATABASE()')->fetchColumn(), '_z
     throw new RuntimeException('Use an empty database ending in _zi_test');
 }
 $migrator = new Migrator($pdo);
+$pdo->exec('CREATE TABLE zi_media (id CHAR(32) PRIMARY KEY) ENGINE=InnoDB');
+try {
+    $migrator->update(static fn() => null);
+    throw new LogicException('Incomplete restored schema was accepted');
+} catch (RuntimeException $error) {
+    if (!str_contains($error->getMessage(), 'zi_media.label')
+        || (int) $pdo->query('SELECT COUNT(*) FROM zi_migrations')->fetchColumn() !== 0) {
+        throw $error;
+    }
+}
+$pdo->exec('DROP TABLE zi_media');
 foreach ([1, 2] as $run) {
     $migrator->update(static fn() => null);
 }
@@ -32,3 +43,16 @@ if (!$settings->save('ar', 'الموقع', '', 0) || $settings->get('ar')['title
     throw new RuntimeException('Publishing integration failed');
 }
 echo "PASS MySQL settings and blog article round trip\n";
+
+$pdo->exec('ALTER TABLE zi_blog_posts DROP INDEX blog_locale_slug');
+try {
+    $migrator->update(static fn() => null);
+    throw new LogicException('Missing uniqueness constraint was accepted');
+} catch (RuntimeException $error) {
+    if (!str_contains($error->getMessage(), 'blog_locale_slug')) {
+        throw $error;
+    }
+} finally {
+    $pdo->exec('ALTER TABLE zi_blog_posts ADD UNIQUE KEY blog_locale_slug (locale,slug)');
+}
+echo "PASS restored schema and recorded index drift rejection\n";

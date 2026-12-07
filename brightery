@@ -10,7 +10,11 @@ try {
             if (PHP_VERSION_ID < 80500) {
                 throw new RuntimeException('Deploy with PHP 8.5 or later.');
             }
-            $app = new App(Config::load());
+            $config = Config::load();
+            if (in_array('Media', require __DIR__ . '/config/modules.php', true)) {
+                \Modules\Media\LegacyPolicy::check($config, require __DIR__ . '/modules/Media/fields/file.php');
+            }
+            $app = new App($config);
             (new Migrator($app->db->connect()))->update($app->cache->clear(...));
             echo "Database current. Application cache cleared.\n";
             break;

@@ -38,6 +38,10 @@ final class ModuleGenerator
                     throw new \RuntimeException("Cannot write $path");
                 }
             }
+            // Register staged routes against the current application before enabling the module.
+            $app = new App(Config::load());
+            require "$stage/{$name}Controller.php";
+            (require "$stage/routes.php")($app);
             if (!touch("$stage/zi.enabled") || !rename($stage, "$root/$name")) {
                 throw new \RuntimeException("Cannot publish module $name");
             }

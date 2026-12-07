@@ -52,3 +52,7 @@ Each post has a language, a lowercase ASCII URL slug, title, summary and plain-t
 Run `php tests/publishing.php` in a disposable checkout for the SQLite-backed request tests. Run `php tests/mysql.php` against the dedicated empty MySQL test database for the production schema and migration replay.
 
 RSS readers can subscribe at `/en/blog/feed.xml` and `/ar/blog/feed.xml`. Each feed lists the latest 20 published articles in its language. An article keeps its feed identifier when its title or slug changes.
+
+The update command checks the starter tables and migration ledger against their required columns, indexes and storage engine. A mismatch identifies the affected table or index before the update reports success. Resolve the schema discrepancy from a verified backup or migration and rerun the same command. On upgrades from global media settings, the updater and upload endpoint detect conflicting legacy rules and name the per-input definition to reconcile.
+
+Admin authentication logs failed credential checks and throttles a peer for the remainder of a five-minute window after ten failures. The counter uses private storage outside the application cache. For reverse proxies, configure trusted real-IP handling at the web server so PHP receives the client address in REMOTE_ADDR. Each application host maintains its own counters.

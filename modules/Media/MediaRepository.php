@@ -27,7 +27,7 @@ final readonly class MediaRepository
 
     public function find(string $id): array|false
     {
-        $query = $this->db->connect()->prepare('SELECT mime,payload FROM zi_media WHERE id=?');
+        $query = $this->db->connect()->prepare('SELECT label,mime,payload FROM zi_media WHERE id=?');
         $query->execute([$id]);
         return $query->fetch();
     }

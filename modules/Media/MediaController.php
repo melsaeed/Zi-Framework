@@ -35,6 +35,7 @@ final readonly class MediaController
     {
         try {
             $input = require __DIR__ . '/fields/file.php';
+            LegacyPolicy::check($this->app->config, $input);
             $values = (new Upload())->decode($input, $_FILES);
             $this->media->save(...$values);
         } catch (\DomainException $error) {
@@ -53,6 +54,6 @@ final readonly class MediaController
         if (!$row) {
             return new Response('File not found', 404);
         }
-        return new Response($row['payload'], 200, ['Content-Type' => $row['mime'], 'Content-Disposition' => 'attachment']);
+        return new Response($row['payload'], 200, ['Content-Type' => $row['mime'], 'Content-Disposition' => "attachment; filename*=UTF-8''" . rawurlencode($row['label'])]);
     }
 }

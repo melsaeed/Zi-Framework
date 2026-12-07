@@ -22,7 +22,9 @@ final readonly class Upload
         $bytes = $image ? (new ImageProcessor($input))->render($path) : file_get_contents($path);
         $input->checkSize(strlen($bytes));
         $name = pathinfo(basename($file['name']), PATHINFO_FILENAME);
-        $name = substr(preg_replace('/[^a-zA-Z0-9_-]+/', '-', $name), 0, 140);
-        return [($name ?: 'file') . '.' . ($image ? 'webp' : $ext), $image ? 'image/webp' : $mime, $bytes];
+        $name = preg_replace('/[^\p{L}\p{M}\p{N} _-]+/u', '-', $name) ?? '';
+        preg_match('/^.{0,140}/us', trim($name, " -"), $match);
+        $name = $match[0] ?? '';
+        return [($name !== '' ? $name : 'file') . '.' . ($image ? 'webp' : $ext), $image ? 'image/webp' : $mime, $bytes];
     }
 }

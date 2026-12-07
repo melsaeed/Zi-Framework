@@ -22,12 +22,14 @@ foreach (Zi\App::LOCALES as $locale => $direction) {
 '
 echo 'PASS generated module boots in both locales'
 echo 'user edit' > modules/ProductCatalog/lang/en.php
-for invalid in ProductCatalog productCatalog Home '../Escape' 'A/B' 'Bad.Name'; do
+for invalid in ProductCatalog productCatalog Home Controls '../Escape' 'A/B' 'Bad.Name'; do
     if php brightery make:module "$invalid" >/dev/null 2>&1; then
         echo "Unexpected success for $invalid" >&2
         exit 1
     fi
 done
+test ! -e modules/Controls
+php -r 'require "bootstrap.php"; new Zi\App(Zi\Config::load());'
 test "$(cat modules/ProductCatalog/lang/en.php)" = 'user edit'
 echo 'PASS invalid and duplicate names preserve existing files'
 mv resources/module/routes.stub resources/module/routes-disabled.stub

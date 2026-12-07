@@ -13,12 +13,23 @@ final class Admin
             return new Response('Page not found', 404, $private);
         }
         $authenticated = false;
-        if (($_SERVER['PHP_AUTH_USER'] ?? '') === 'admin') {
-            foreach ($hashes as $hash) {
-                if (password_verify($_SERVER['PHP_AUTH_PW'] ?? '', $hash)) {
-                    $authenticated = true;
-                    break;
+        if (isset($_SERVER['PHP_AUTH_USER'])) {
+            $peer = $_SERVER['REMOTE_ADDR'] ?? 'local';
+            $authenticated = AdminThrottle::verify($peer, static function () use ($hashes): bool {
+                if ($_SERVER['PHP_AUTH_USER'] === 'admin') {
+                    foreach ($hashes as $hash) {
+                        if (password_verify($_SERVER['PHP_AUTH_PW'] ?? '', $hash)) {
+                            return true;
+                        }
+                    }
                 }
+                return false;
+            });
+            if ($authenticated === null) {
+                return new Response('Too many failed sign-in attempts.', 429, $private + ['Retry-After' => '300']);
+            }
+            if (!$authenticated) {
+                error_log('Zi admin authentication failed for peer ' . $peer);
             }
         }
         if (!$authenticated) {
